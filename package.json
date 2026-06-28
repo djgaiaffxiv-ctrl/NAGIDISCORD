@@ -1,0 +1,48 @@
+{
+  "name": "nagidiscord",
+  "version": "1.0.0",
+  "description": "NAGI DISCORD - Multi-sesion de Discord con pop-ups de mensajes (NAGI STUDIOS)",
+  "main": "main.js",
+  "author": "NAGI STUDIOS",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "publish": "electron-builder --publish always"
+  },
+  "build": {
+    "appId": "com.nagistudios.nagidiscord",
+    "productName": "NAGI DISCORD",
+    "files": [
+      "**/*",
+      "!dist/**",
+      "!*.log"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "NAGI DISCORD"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "djgaiaffxiv-ctrl",
+      "repo": "NAGIDISCORD"
+    }
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3",
+    "png-to-ico": "^3.0.1"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  }
+}

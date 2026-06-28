@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data:; img-src 'self' data: https: file:;" />
+  <title>NAGI DISCORD</title>
+  <style>
+    :root {
+      --bg: #0b0d13;
+      --panel: #11141d;
+      --panel-2: #161a26;
+      --turquesa: #2fe6d6;
+      --discord: #5865F2;
+      --text: #e7ebf5;
+      --muted: #8b93a7;
+      --line: #232838;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* Barra superior */
+    .topbar {
+      height: 40px;
+      flex: 0 0 40px;
+      background: linear-gradient(90deg, #0e1119, #131826);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      gap: 10px;
+      -webkit-app-region: drag;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .5px; }
+    .brand img { width: 22px; height: 22px; object-fit: contain; -webkit-app-region: drag; }
+    .brand small { color: var(--muted); font-weight: 500; }
+    .topbar .spacer { flex: 1; }
+    .topbar button {
+      -webkit-app-region: no-drag;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .topbar button:hover { border-color: var(--turquesa); color: var(--turquesa); }
+
+    .main { flex: 1; display: flex; min-height: 0; }
+
+    /* Sidebar de cuentas */
+    .sidebar {
+      width: 78px;
+      flex: 0 0 78px;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .acc {
+      position: relative;
+      width: 52px; height: 52px;
+      border-radius: 26px;
+      background: var(--panel-2);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 18px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-radius .15s, border-color .15s;
+      user-select: none;
+      color: #fff;
+    }
+    .acc img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+    .acc:hover { border-radius: 18px; }
+    .acc.active { border-color: var(--turquesa); border-radius: 18px; }
+    .acc .badge {
+      position: absolute; top: -3px; right: -3px;
+      min-width: 18px; height: 18px; padding: 0 4px;
+      background: #f23f43; color: #fff;
+      border-radius: 9px; font-size: 11px; font-weight: 700;
+      display: none; align-items: center; justify-content: center;
+      border: 2px solid var(--panel);
+    }
+    .acc .badge.show { display: flex; }
+    .acc .pill {
+      position: absolute; left: -10px; top: 50%; transform: translateY(-50%);
+      width: 4px; height: 0; background: var(--turquesa); border-radius: 0 4px 4px 0;
+      transition: height .15s;
+    }
+    .acc.active .pill { height: 28px; }
+
+    .add {
+      width: 52px; height: 52px; border-radius: 26px;
+      background: var(--panel-2); color: var(--turquesa);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; cursor: pointer; border: 2px dashed var(--line);
+      transition: border-radius .15s, border-color .15s;
+    }
+    .add:hover { border-radius: 18px; border-color: var(--turquesa); }
+
+    /* Zona de webviews */
+    .stage { flex: 1; position: relative; background: #1a1d29; min-width: 0; }
+    webview {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      display: none;
+    }
+    webview.active { display: flex; }
+
+    .empty {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px; color: var(--muted);
+    }
+
+    /* Menu contextual cuenta */
+    .ctx {
+      position: fixed; z-index: 9999; background: var(--panel-2);
+      border: 1px solid var(--line); border-radius: 8px; padding: 6px;
+      display: none; min-width: 160px; box-shadow: 0 8px 30px rgba(0,0,0,.5);
+    }
+    .ctx button {
+      display: block; width: 100%; text-align: left; background: none; border: none;
+      color: var(--text); padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 13px;
+    }
+    .ctx button:hover { background: var(--panel); color: var(--turquesa); }
+    .ctx button.danger:hover { color: #f23f43; }
+
+    /* Overlay del baul */
+    .overlay {
+      position: fixed; inset: 0; z-index: 10000;
+      background: radial-gradient(1200px 600px at 50% -10%, #131a2a, #07080d 70%);
+      display: none; align-items: center; justify-content: center; flex-direction: column;
+    }
+    .overlay.show { display: flex; }
+    .vault-card {
+      width: 360px; background: var(--panel); border: 1px solid var(--line);
+      border-radius: 16px; padding: 28px 26px; text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    }
+    .vault-card img { width: 64px; height: 64px; object-fit: contain; margin-bottom: 10px; }
+    .vault-card h2 { font-size: 18px; margin-bottom: 4px; }
+    .vault-card p { font-size: 12px; color: var(--muted); margin-bottom: 18px; line-height: 1.5; }
+    .vault-card input {
+      width: 100%; background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+      border-radius: 10px; padding: 11px 13px; font-size: 14px; margin-bottom: 10px; outline: none;
+    }
+    .vault-card input:focus { border-color: var(--turquesa); }
+    .vault-card .primary {
+      width: 100%; background: var(--turquesa); color: #08221f; font-weight: 700;
+      border: none; border-radius: 10px; padding: 11px; font-size: 14px; cursor: pointer; margin-top: 4px;
+    }
+    .vault-card .primary:hover { filter: brightness(1.08); }
+    .vault-card .link {
+      background: none; border: none; color: var(--muted); font-size: 12px; cursor: pointer; margin-top: 14px;
+    }
+    .vault-card .link:hover { color: var(--text); }
+    .vault-err { color: #ff6b6e; font-size: 12px; min-height: 16px; margin-bottom: 6px; }
+    .vault-hint { font-size: 11px; color: #6b7384; margin-top: 14px; line-height: 1.5; }
+    .vault-remember { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); text-align: left; margin: 2px 2px 10px; cursor: pointer; }
+    .vault-remember input { width: auto; margin: 0; accent-color: var(--turquesa); }
+    .vault-warn { background: rgba(255,180,84,.1); border: 1px solid rgba(255,180,84,.35); color: #ffcf8f; font-size: 11.5px; line-height: 1.5; border-radius: 9px; padding: 9px 11px; margin-bottom: 10px; text-align: left; }
+
+    /* Indicador de baul en topbar */
+    .lockstate {
+      -webkit-app-region: no-drag; display: flex; align-items: center; gap: 6px;
+      font-size: 12px; padding: 5px 10px; border-radius: 7px; border: 1px solid var(--line);
+      background: var(--panel-2); cursor: pointer;
+    }
+    .lockstate:hover { border-color: var(--turquesa); }
+    .lockstate .ico { font-size: 13px; }
+    .lockstate.locked { color: #ffb454; }
+    .lockstate.unlocked { color: var(--turquesa); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+      padding: 11px 18px; border-radius: 10px; font-size: 13px; z-index: 10001;
+      opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none;
+      box-shadow: 0 10px 30px rgba(0,0,0,.5);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Modal generico (guardar credenciales) */
+    .modal { position: fixed; inset: 0; z-index: 10002; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; }
+    .modal.show { display: flex; }
+    .modal .box { width: 360px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+    .modal h3 { font-size: 15px; margin-bottom: 4px; }
+    .modal .sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    .modal input { width: 100%; background: var(--panel-2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 10px; outline: none; }
+    .modal input:focus { border-color: var(--turquesa); }
+    .modal .row { display: flex; gap: 10px; margin-top: 6px; }
+    .modal .row button { flex: 1; border-radius: 10px; padding: 10px; font-size: 13px; cursor: pointer; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); }
+    .modal .row .ok { background: var(--turquesa); color: #08221f; font-weight: 700; border: none; }
+
+    /* Credito NAGI */
+    .credit {
+      flex: 0 0 22px; height: 22px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 11px; color: var(--muted); background: #090b10;
+      border-top: 1px solid var(--line);
+    }
+    .credit .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--turquesa); box-shadow: 0 0 8px var(--turquesa); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><img src="assets/icon.png" alt="NAGI DISCORD" /> NAGI&nbsp;DISCORD <small>multi-sesion</small></div>
+    <div class="spacer"></div>
+    <div class="lockstate locked" id="lockstate" title="Estado del baul cifrado"><span class="ico">🔒</span><span id="lockstate-text">Baul</span></div>
+    <button id="btn-reload">Recargar</button>
+    <button id="btn-add">+ Cuenta</button>
+  </div>
+
+  <div class="main">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="stage" id="stage">
+      <div class="empty" id="empty">Cargando sesiones de Discord...</div>
+    </div>
+  </div>
+
+  <div class="credit" data-nagi-credit>
+    <span class="dot"></span> © 2026 NAGI STUDIOS
+  </div>
+
+  <div class="ctx" id="ctx">
+    <button id="ctx-autofill">Autocompletar login</button>
+    <button id="ctx-creds">Guardar credenciales (baul)</button>
+    <button id="ctx-creds-del">Borrar credenciales</button>
+    <button id="ctx-rename">Renombrar</button>
+    <button id="ctx-reload">Recargar sesion</button>
+    <button id="ctx-logout">Cerrar sesion (limpiar)</button>
+    <button id="ctx-remove" class="danger">Eliminar cuenta</button>
+  </div>
+
+  <!-- Overlay del baul (crear / desbloquear) -->
+  <div class="overlay" id="overlay">
+    <div class="vault-card">
+      <img src="assets/icon.png" alt="NAGI DISCORD" />
+      <h2 id="vault-title">Baul cifrado</h2>
+      <p id="vault-desc">Protege los emails y contrasenas de tus cuentas.</p>
+      <div class="vault-err" id="vault-err"></div>
+      <input type="password" id="vault-pass" placeholder="Contrasena maestra" autocomplete="off" />
+      <input type="password" id="vault-pass2" placeholder="Repite la contrasena" autocomplete="off" style="display:none" />
+      <label class="vault-remember"><input type="checkbox" id="vault-remember" checked /> Recordar en este equipo (no volver a pedirla)</label>
+      <div class="vault-warn" id="vault-warn" style="display:none">⚠ Guarda tu clave en un lugar seguro por si la olvidas: si la pierdes, las credenciales NO se pueden recuperar.</div>
+      <button class="primary" id="vault-go">Desbloquear</button>
+      <button class="link" id="vault-skip">Saltar (usar sin baul)</button>
+      <div class="vault-hint" id="vault-hint"></div>
+    </div>
+  </div>
+
+  <!-- Modal guardar credenciales -->
+  <div class="modal" id="modal">
+    <div class="box">
+      <h3 id="modal-title">Guardar credenciales</h3>
+      <div class="sub" id="modal-sub">Se cifran en el baul. Solo se usan para autocompletar el login.</div>
+      <input type="text" id="m-email" placeholder="Email / usuario" autocomplete="off" />
+      <input type="password" id="m-pass" placeholder="Contrasena de Discord" autocomplete="off" />
+      <div class="row">
+        <button id="m-cancel">Cancelar</button>
+        <button id="m-save" class="ok">Guardar cifrado</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de texto (renombrar) -->
+  <div class="modal" id="prompt-modal">
+    <div class="box">
+      <h3 id="pm-title">Renombrar</h3>
+      <input type="text" id="pm-input" autocomplete="off" />
+      <div class="row">
+        <button id="pm-cancel">Cancelar</button>
+        <button id="pm-ok" class="ok">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

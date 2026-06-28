@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mensaje</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: transparent; overflow: hidden; height: 100%; font-family: 'Segoe UI', system-ui, sans-serif; }
+    .card {
+      height: 100%;
+      margin: 6px;
+      background: linear-gradient(135deg, #161a26, #11141d);
+      border: 1px solid #232838;
+      border-left: 4px solid var(--accent, #5865F2);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.55);
+      display: flex;
+      gap: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      color: #e7ebf5;
+      animation: slidein .25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    @keyframes slidein { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .card.out { animation: slideout .2s ease forwards; }
+    @keyframes slideout { to { transform: translateX(120%); opacity: 0; } }
+
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%; flex: 0 0 40px;
+      background: var(--accent, #5865F2); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 16px; overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .content { flex: 1; min-width: 0; }
+    .acc-name { font-size: 11px; color: var(--accent, #8b93a7); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+    .title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .body { font-size: 12px; color: #b6bdce; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .close {
+      position: absolute; top: 6px; right: 8px; color: #6b7384;
+      font-size: 16px; line-height: 1; cursor: pointer; padding: 2px 4px; border-radius: 4px;
+    }
+    .close:hover { color: #f23f43; background: rgba(255,255,255,.06); }
+    .bar { position: absolute; bottom: 0; left: 0; height: 3px; background: var(--accent, #5865F2); width: 100%; animation: drain 9s linear forwards; opacity: .7; }
+    @keyframes drain { from { width: 100%; } to { width: 0%; } }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="avatar" id="avatar"></div>
+    <div class="content">
+      <div class="acc-name" id="accName"></div>
+      <div class="title" id="title"></div>
+      <div class="body" id="body"></div>
+    </div>
+    <div class="close" id="close">&times;</div>
+    <div class="bar"></div>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+    let myId = null;
+
+    function initials(name) { return (name || '?').trim().slice(0, 2).toUpperCase(); }
+
+    ipcRenderer.on('popup-data', (e, d) => {
+      myId = d.id;
+      document.documentElement.style.setProperty('--accent', d.accountColor || '#5865F2');
+      document.getElementById('accName').textContent = d.accountName || 'Discord';
+      document.getElementById('title').textContent = d.title || '';
+      document.getElementById('body').textContent = d.body || '';
+      const av = document.getElementById('avatar');
+      if (d.icon) {
+        const img = new Image();
+        img.src = d.icon;
+        img.onload = () => { av.innerHTML = ''; av.appendChild(img); };
+        av.textContent = initials(d.accountName);
+      } else {
+        av.textContent = initials(d.accountName);
+      }
+    });
+
+    document.getElementById('card').addEventListener('click', (ev) => {
+      if (ev.target.id === 'close') return;
+      ipcRenderer.send('popup-click', myId);
+    });
+    document.getElementById('close').addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      ipcRenderer.send('popup-close', myId);
+    });
+  </script>
+</body>
+</html>
