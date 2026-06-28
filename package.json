@@ -12,6 +12,7 @@
   "build": {
     "appId": "com.nagistudios.nagidiscord",
     "productName": "NAGI DISCORD",
+    "artifactName": "NAGI-DISCORD-Setup-${version}.${ext}",
     "files": [
       "**/*",
       "!dist/**",
@@ -34,7 +35,8 @@
     "publish": {
       "provider": "github",
       "owner": "djgaiaffxiv-ctrl",
-      "repo": "NAGIDISCORD"
+      "repo": "NAGIDISCORD",
+      "releaseType": "release"
     }
   },
   "devDependencies": {
